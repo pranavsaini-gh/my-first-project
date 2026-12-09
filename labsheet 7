@@ -1,0 +1,24 @@
+import heapq
+
+def huffman(freq):
+    # Create a min-heap of [frequency, [character, code]]
+    heap = [[f, [ch, ""]] for ch, f in freq.items()]
+    heapq.heapify(heap)
+    
+    while len(heap) > 1:
+        a = heapq.heappop(heap)  # Smallest frequency node
+        b = heapq.heappop(heap)  # Second smallest frequency node
+        
+        # Prepend '0' to left branch codes and '1' to right branch codes
+        for pair in a[1:]:
+            pair[1] = '0' + pair[1]
+        for pair in b[1:]:
+            pair[1] = '1' + pair[1]
+            
+        heapq.heappush(heap, [a[0] + b[0]] + a[1:] + b[1:])
+        
+    return dict(heap[0][1:])
+
+freq = {'A': 5, 'B': 9, 'C': 12, 'D': 13}
+codes = huffman(freq)
+print("Huffman Codes:", codes)
