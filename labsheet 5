@@ -1,0 +1,59 @@
+# 1. Custom Stack Class
+class Stack:
+    def __init__(self):
+        self.items = []
+
+    def is_empty(self):
+        return len(self.items) == 0
+
+    def push(self, item):
+        self.items.append(item)
+
+    def pop(self):
+        if not self.is_empty():
+            return self.items.pop()
+        return None
+
+    def peek(self):
+        if not self.is_empty():
+            return self.items[-1]
+        return None
+
+
+# 2. Infix to Postfix Conversion Function
+def infix_to_postfix(exp):
+    prec = {'^': 3, '*': 2, '/': 2, '+': 1, '-': 1}
+    st = Stack()
+    res = ""
+
+    for c in exp:
+        if c == ' ':  # Ignore spaces if present
+            continue
+        elif c.isalnum():  # Operand (A-Z, a-z, 0-9)
+            res += c
+        elif c == '(':
+            st.push(c)
+        elif c == ')':
+            while not st.is_empty() and st.peek() != '(':
+                res += st.pop()
+            st.pop()  # Discard the '('
+        else:  # Operator
+            while (not st.is_empty() and 
+                   prec.get(st.peek(), 0) >= prec.get(c, 0)):
+                # Note: '^' is right-associative, so use '>' instead of '>=' for '^'
+                if c == '^' and st.peek() == '^':
+                    break
+                res += st.pop()
+            st.push(c)
+
+    # Pop all remaining operators from the stack
+    while not st.is_empty():
+        res += st.pop()
+
+    return res
+
+
+# Example Usage
+expr = "A+(B*C)"
+print("Infix:  ", expr)
+print("Postfix:", infix_to_postfix(expr))  # Output: ABC*+
