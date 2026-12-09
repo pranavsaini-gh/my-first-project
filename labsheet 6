@@ -1,0 +1,50 @@
+class Node:
+    def _init_(self, data): # Missing double underscores
+        self.data = data
+        self.left = None
+        self.right = None
+root = Node(1)
+root.left = Node(2)
+root.right = Node(3)
+root.left.left = Node(4)
+root.left.right = Node(5)
+def display_tree(node, space = 0):
+    if node is None:
+        return
+    space += 5
+    # Right child
+    display_tree(node.right, space)
+    print()
+    print(" " space + str(node.data)) # Missing '*' operator and left child call
+class Node:
+    def __init__(self, data):
+        self.data = data
+        self.left = None
+        self.right = None
+
+# Create tree
+root = Node(1)
+root.left = Node(2)
+root.right = Node(3)
+root.left.left = Node(4)
+root.left.right = Node(5)
+
+# Display tree (rotated 90 degrees counter-clockwise)
+def display_tree(node, space=0):
+    if node is None:
+        return
+    
+    space += 5
+    
+    # Process right child first
+    display_tree(node.right, space)
+    
+    # Print current node after spacing
+    print()
+    print(" " * space + str(node.data))
+    
+    # Process left child
+    display_tree(node.left, space)
+
+# Run the display function
+display_tree(root)
