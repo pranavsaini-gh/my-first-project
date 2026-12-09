@@ -1,0 +1,142 @@
+class Node:
+    def __init__(self, key):
+        self.key = key
+        self.next = None
+
+
+class HashTableOpen:
+    def __init__(self, buckets=7):
+        self.buckets = buckets
+        self.table = [None] * buckets
+
+    def _hash(self, key):
+        return key % self.buckets
+
+    def insert(self, key):
+        index = self._hash(key)
+        new_node = Node(key)
+        # Insert at the head of the linked list for O(1) insertion
+        new_node.next = self.table[index]
+        self.table[index] = new_node
+
+    def search(self, key):
+        index = self._hash(key)
+        current = self.table[index]
+        while current:
+            if current.key == key:
+                return True
+            current = current.next
+        return False
+
+    def delete(self, key):
+        index = self._hash(key)
+        current = self.table[index]
+        prev = None
+        while current:
+            if current.key == key:
+                if prev:
+                    prev.next = current.next
+                else:
+                    self.table[index] = current.next
+                return True
+            prev = current
+            current = current.next
+        return False
+
+    def display(self):
+        for i in range(self.buckets):
+            print(f"{i}:", end=" ")
+            current = self.table[i]
+            if not current:
+                print("NULL")
+            else:
+                chain = []
+                while current:
+                    chain.append(str(current.key))
+                    current = current.next
+                print(" -> ".join(chain) + " -> NULL")
+class HashTableClosed:
+    def __init__(self, size=7, load_factor_threshold=0.7):
+        self.size = size
+        self.count = 0
+        self.threshold = load_factor_threshold
+        self.table = [None] * self.size
+        self.DELETED = "<DELETED>"  # Tombstone marker for deletions
+
+    def _hash(self, key):
+        return key % self.size
+
+    def _next_prime(self, n):
+        def is_prime(num):
+            if num < 2:
+                return False
+            for i in range(2, int(num ** 0.5) + 1):
+                if num % i == 0:
+                    return False
+            return True
+
+        while not is_prime(n):
+            n += 1
+        return n
+
+    def _rehash(self):
+        old_table = self.table
+        # Double size and pick the next prime to minimize clustering
+        self.size = self._next_prime(self.size * 2)
+        self.table = [None] * self.size
+        self.count = 0
+
+        for item in old_table:
+            if item is not None and item != self.DELETED:
+                self.insert(item)
+
+    def insert(self, key):
+        # Trigger automatic resizing if load factor exceeds threshold
+        if (self.count + 1) / self.size > self.threshold:
+            self._rehash()
+
+        index = self._hash(key)
+        while self.table[index] is not None and self.table[index] != self.DELETED:
+            if self.table[index] == key:  # Avoid duplicate keys
+                return
+            index = (index + 1) % self.size  # Linear probing
+
+        self.table[index] = key
+        self.count += 1
+
+    def search(self, key):
+        index = self._hash(key)
+        start_index = index
+        while self.table[index] is not None:
+            if self.table[index] == key:
+                return index
+            index = (index + 1) % self.size
+            if index == start_index:
+                break
+        return -1
+
+    def delete(self, key):
+        index = self.search(key)
+        if index != -1:
+            self.table[index] = self.DELETED
+            self.count -= 1
+            return True
+        return False
+
+    def display(self):
+        for i, val in enumerate(self.table):
+            print(f"{i}: {val if val is not None else 'EMPTY'}")
+if __name__ == "__main__":
+    keys = [10, 22, 31, 4, 15, 28, 17]
+
+    print("--- Open Hashing (Chaining) ---")
+    open_ht = HashTableOpen(buckets=7)
+    for k in keys:
+        open_ht.insert(k)
+    open_ht.display()
+
+    print("\n--- Closed Hashing (Linear Probing + Rehashing) ---")
+    closed_ht = HashTableClosed(size=7)
+    for k in keys:
+        closed_ht.insert(k)
+    closed_ht.display()
