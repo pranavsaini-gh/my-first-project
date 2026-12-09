@@ -1,0 +1,56 @@
+class StaticArrayStack:
+
+  def __init__(self, capacity):
+    self.capacity = capacity
+    self.stack = [None] * capacity  # Pre-allocated fixed-size list
+    self.top = -1
+
+  def push(self, value):
+    if self.top == self.capacity - 1:
+      print("Stack Overflow! Cannot push element.")
+      return
+    self.top += 1
+    self.stack[self.top] = value
+    print(f"Pushed {value} onto the stack.")
+
+  def pop(self):
+    if self.top == -1:
+      print("Stack Underflow! Stack is empty.")
+      return None
+    removed = self.stack[self.top]
+    self.stack[self.top] = None
+    self.top -= 1
+    print(f"Popped {removed} from the stack.")
+    return removed
+
+  def display(self):
+    if self.top == -1:
+      print("Stack is empty.")
+      return
+    print("Stack elements (top to bottom):", end=" ")
+    for i in range(self.top, -1, -1):
+      print(self.stack[i], end=" ")
+    print()
+
+
+# Menu-driven interface
+if __name__ == "__main__":
+  size = int(input("Enter stack capacity: "))
+  stack = StaticArrayStack(size)
+
+  while True:
+    print("\n1. Push\n2. Pop\n3. Display\n4. Exit")
+    choice = input("Choose an option (1-4): ")
+
+    if choice == "1":
+      item = int(input("Enter value to push: "))
+      stack.push(item)
+    elif choice == "2":
+      stack.pop()
+    elif choice == "3":
+      stack.display()
+    elif choice == "4":
+      print("Exiting.")
+      break
+    else:
+      print("Invalid option. Try again.")
