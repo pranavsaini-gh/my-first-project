@@ -1,0 +1,54 @@
+class Node:
+    def __init__(self, k):
+        self.k = k
+        self.l = self.r = None
+
+# 1. Element Insertion
+def insert(r, k):
+    # If the tree/subtree is empty, return a new node
+    if not r:
+        return Node(k)
+    
+    # Recur down the tree based on BST property
+    if k < r.k:
+        r.l = insert(r.l, k)
+    elif k > r.k:
+        r.r = insert(r.r, k)
+        
+    return r
+
+# 2. In-order Traversal (prints elements in sorted order)
+def ino(r):
+    if r:
+        ino(r.l)
+        print(r.k, end=" ")
+        ino(r.r)
+
+# 3. Helper to find the in-order successor (minimum value in right subtree)
+def minNode(n):
+    while n.l:
+        n = n.l
+    return n
+
+# 4. Ordered Deletion
+def deln(r, k):
+    if not r:
+        return r
+        
+    if k < r.k:
+        r.l = deln(r.l, k)
+    elif k > r.k:
+        r.r = deln(r.r, k)
+    else:
+        # Case 1 & 2: Node has 0 or 1 child
+        if not r.l:
+            return r.r
+        if not r.r:
+            return r.l
+            
+        # Case 3: Node has 2 children
+        t = minNode(r.r)
+        r.k = t.k
+        r.r = deln(r.r, t.k)
+        
+    return r
